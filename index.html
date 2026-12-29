@@ -6,7 +6,7 @@
 <style>
 :root{--bg:#080808;--panel:#111;--panel2:#171717;--line:#292929;--muted:#858585;--white:#f5f5f5}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:14px Inter,Arial,sans-serif;min-height:100vh}
-header{height:64px;border-bottom:1px solid #202020;display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100% - 1120px)/2));position:sticky;top:0;background:#090909ed;backdrop-filter:blur(14px);z-index:5}
+header{height:64px;border-bottom:1px solid #202020;display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100% - 1120px)/2));position:relative;top:auto;background:#090909ed;backdrop-filter:blur(14px);z-index:5}
 .brand{font-size:13px;font-weight:800;letter-spacing:4px;display:flex;align-items:center;gap:12px}.bat{font-size:24px;letter-spacing:0}
 nav{display:flex;gap:5px;align-items:center}nav button{margin:0;padding:10px 13px;background:transparent;color:#888;font-size:11px;letter-spacing:1px}nav button.active,nav button:hover{color:white;background:#1b1b1b}
 button{border:1px solid #303030;border-radius:9px;background:#f4f4f4;color:#111;padding:12px 16px;font-weight:700;font-size:12px;cursor:pointer}button:hover{filter:brightness(.9)}button:disabled{opacity:.4;cursor:not-allowed}.dark{background:#151515;color:#eee;border-color:#303030}.full{width:100%}
@@ -15,7 +15,7 @@ main{max-width:1120px;margin:58px auto;padding:0 22px}.view{display:none}.view.a
 label{display:block;margin:17px 0 8px;color:#888;font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase}input,textarea,select{width:100%;background:#090909;color:#eee;border:1px solid #303030;border-radius:8px;padding:13px;font:13px Arial;outline:none}input:focus,textarea:focus,select:focus{border-color:#777}textarea{min-height:100px;resize:vertical}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:26px}.row{display:flex;gap:9px}.row>*{flex:1}.msg{font-size:12px;min-height:18px;margin-top:10px;color:#999}.error{color:#ff7777}.ok{color:#8cdbad}.small{font-size:11px;color:#777;line-height:1.6}
 .topline{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.count{background:#151515;border:1px solid #292929;border-radius:20px;padding:9px 12px;font-size:10px;color:#aaa}
-.profile-preview{margin:18px auto 0;max-width:390px;background:white;color:#111;border-radius:12px;overflow:hidden;text-align:center}.cover{height:100px;background:#111 url('') center/cover;display:grid;place-items:center;color:#555;font-size:35px}.avatar{width:72px;height:72px;border:4px solid white;border-radius:50%;object-fit:cover;margin-top:-36px;background:#ddd}.profile-info{padding:0 18px 22px}.stats{display:flex;justify-content:space-around;border-top:1px solid #eee;border-bottom:1px solid #eee;margin-top:18px;padding:13px 0;font-size:11px}.stats b{display:block;font-size:15px}.section{border-top:1px solid #222;margin-top:32px;padding-top:24px}.section h2{font-size:18px}.hidden{display:none!important}
+.profile-preview{margin:18px auto 0;max-width:100%;background:#fff;color:#191a1f;border-radius:13px;overflow:hidden;text-align:left}.cover{height:330px;background:#d9dbe2 center/contain no-repeat;position:relative;display:flex;align-items:center;justify-content:center}.cover img{height:100%;max-width:100%;object-fit:contain}.profile-top{display:flex;align-items:center;gap:18px;padding:0 20px 12px;flex-wrap:wrap}.avatar{width:145px;height:145px;border:5px solid white;border-radius:50%;object-fit:cover;margin-top:-38px;background:#ddd;z-index:1}.profile-heading{padding-top:10px;min-width:180px}.profile-heading b{display:block;font-size:clamp(22px,4vw,34px);font-weight:800}.profile-heading .small{font-size:16px;color:#34363d}.profile-info{padding:0 20px 25px}.stats{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 22px}.stats span{background:#e3e4e9;border-radius:24px;padding:11px 17px;font-size:15px;color:#24252a}.stats b{display:inline;font-size:16px;margin-right:5px}.profile-bio{font-size:16px;color:#50525b;white-space:pre-wrap}.profile-link{color:#2563eb;font-size:13px}.section{border-top:1px solid #222;margin-top:32px;padding-top:24px}.section h2{font-size:18px}.hidden{display:none!important}
 @media(max-width:700px){header{height:auto;min-height:62px;align-items:flex-start;gap:10px;flex-direction:column;padding:16px 18px}nav{width:100%;overflow-x:auto}nav button{white-space:nowrap;padding:9px}.grid{grid-template-columns:1fr}main{margin:38px auto}.hero{letter-spacing:-2px}.login-wrap{margin:35px auto}}
 </style>
 </head>
@@ -36,7 +36,18 @@ label{display:block;margin:17px 0 8px;color:#888;font-size:9px;font-weight:800;l
 <div class="tag">AW METHOD / STUDIO</div><div class="hero">Crea tu<br>método.</div><button class="dark" onclick="document.getElementById('accountBox').scrollIntoView({behavior:'smooth'})">EMPIEZA ↓</button>
 <div class="card section" id="accountBox"><div class="tag">01　CUENTA DE ROBLOX</div><label>Usuario de Roblox</label><div class="row"><input id="username" placeholder="@ usuario"><button id="preview">BUSCAR</button></div><div id="profileMsg" class="msg">Escribe el nombre de usuario de Roblox.</div>
 <div class="tag" style="margin-top:25px">VISTA PREVIA <span style="float:right">● EN VIVO</span></div>
-<div class="profile-preview"><div class="cover">🦇</div><img class="avatar" id="avatar" alt="Avatar" src=""><div class="profile-info"><b id="display">Sin nombre</b><div class="small" id="handle">@usuario</div><div class="stats"><span><b id="friends">—</b>AMIGOS</span><span><b id="followers">—</b>SEGUIDORES</span><span><b id="following">—</b>SIGUIENDO</span></div><p id="description" class="small">—</p></div></div>
+<div class="profile-preview">
+  <div class="cover" id="cover"><span>El avatar de Roblox aparecerá aquí</span></div>
+  <div class="profile-top">
+    <img class="avatar" id="avatar" alt="Avatar de Roblox" src="">
+    <div class="profile-heading"><b id="display">Sin nombre</b><div id="handle" class="small">@usuario</div></div>
+  </div>
+  <div class="profile-info">
+    <div class="stats"><span><b id="friends">—</b>Amigos</span><span><b id="followers">—</b>Seguidores</span><span><b id="following">—</b>Siguiendo</span></div>
+    <p id="description" class="profile-bio">Aún no hay biografía</p>
+    <a id="robloxProfile" class="profile-link" href="#" target="_blank" rel="noopener">Ver perfil en Roblox</a>
+  </div>
+</div>
 </div>
 <div class="section"><div class="topline"><h2>Perfiles</h2><span class="count">Licencia: <b id="profileCount">0 / 5</b></span></div><div class="card small" id="profileList">Sin perfiles.</div></div>
 </section>
@@ -106,7 +117,62 @@ $("verify").onclick=async()=>{
   }finally{$("verify").disabled=false}
 };
 $("createKey").onclick=()=>msg("adminMsg","Crea las licencias manualmente en Firestore, en la colección licenses.","error");
-$("preview").onclick=async()=>{const n=$("username").value.trim().replace(/^@/,"");if(!n)return msg("profileMsg","Escribe un usuario.","error");msg("profileMsg","Buscando…");try{const res=await fetch("https://users.roblox.com/v1/usernames/users",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({usernames:[n],excludeBannedUsers:false})});const d=await res.json(),u=d.data?.[0];if(!u)throw Error("Usuario no encontrado");const [thumb,info]=await Promise.all([fetch(`https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${u.id}&size=150x150&format=Png&isCircular=false`).then(x=>x.json()),fetch(`https://users.roblox.com/v1/users/${u.id}`).then(x=>x.json())]);const pic=thumb.data?.[0]?.imageUrl||"";profile={id:u.id,name:u.name,displayName:u.displayName,pic,description:info.description||""};$("avatar").src=pic;$("display").textContent=u.displayName;$("handle").textContent="@"+u.name;$("description").textContent=info.description||"Sin descripción pública.";msg("profileMsg","Perfil público cargado.","ok");$("profileCount").textContent="1 / 5";$("profileList").textContent=u.displayName+" (@"+u.name+")";$("profilesList").textContent=u.displayName+" (@"+u.name+")";log("Perfil consultado: @"+u.name)}catch(e){msg("profileMsg",e.message,"error")}};
+async function robloxJson(url,options){
+  const response=await fetch(url,options);
+  if(!response.ok)throw new Error("Roblox respondió con error ("+response.status+").");
+  return response.json();
+}
+async function getCount(url){
+  try{const d=await robloxJson(url);return Number(d.count??0).toLocaleString("es-MX")}
+  catch{return "—"}
+}
+$("preview").onclick=async()=>{
+  const n=$("username").value.trim().replace(/^@/,"");
+  if(!n)return msg("profileMsg","Escribe un usuario de Roblox.","error");
+  $("preview").disabled=true;
+  msg("profileMsg","Buscando usuario en Roblox…");
+  try{
+    const found=await robloxJson("https://users.roblox.com/v1/usernames/users",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({usernames:[n],excludeBannedUsers:false})
+    });
+    const u=found.data?.[0];
+    if(!u)throw new Error("No se encontró ese usuario de Roblox.");
+    msg("profileMsg","Cargando avatar y estadísticas…");
+    const [info,head,body,friends,followers,following]=await Promise.all([
+      robloxJson(`https://users.roblox.com/v1/users/${u.id}`),
+      robloxJson(`https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${u.id}&size=420x420&format=Png&isCircular=false`),
+      robloxJson(`https://thumbnails.roblox.com/v1/users/avatar?userIds=${u.id}&size=420x420&format=Png&isCircular=false`),
+      getCount(`https://friends.roblox.com/v1/users/${u.id}/friends/count`),
+      getCount(`https://friends.roblox.com/v1/users/${u.id}/followers/count`),
+      getCount(`https://friends.roblox.com/v1/users/${u.id}/followings/count`)
+    ]);
+    const headUrl=head.data?.[0]?.imageUrl||"";
+    const bodyUrl=body.data?.[0]?.imageUrl||headUrl;
+    if(!headUrl)throw new Error("Roblox no entregó la imagen del avatar.");
+    profile={id:u.id,name:u.name,displayName:u.displayName,pic:headUrl,body:bodyUrl,description:info.description||""};
+    $("avatar").src=headUrl;
+    $("cover").innerHTML="";
+    const full=document.createElement("img");
+    full.src=bodyUrl;full.alt="Avatar completo de "+u.name;
+    $("cover").append(full);
+    $("display").textContent=u.displayName||u.name;
+    $("handle").textContent="@"+u.name;
+    $("friends").textContent=friends;
+    $("followers").textContent=followers;
+    $("following").textContent=following;
+    $("description").textContent=info.description||"Aún no hay biografía";
+    $("robloxProfile").href=`https://www.roblox.com/users/${u.id}/profile`;
+    $("profileCount").textContent="1 / 5";
+    $("profileList").textContent=(u.displayName||u.name)+" (@"+u.name+")";
+    $("profilesList").textContent=(u.displayName||u.name)+" (@"+u.name+")";
+    msg("profileMsg","Perfil público de Roblox cargado.","ok");
+    log("Perfil consultado: @"+u.name);
+  }catch(e){
+    console.error("Roblox profile lookup:",e);
+    msg("profileMsg",e.message||"No se pudo cargar el perfil. Roblox puede estar bloqueando la solicitud del navegador.","error");
+  }finally{$("preview").disabled=false}
+};
 $("gameLookup").onclick=async()=>{const q=$("gameSearch").value.trim();if(!q)return;try{const r=await fetch("https://games.roblox.com/v1/games/list?model.keyword="+encodeURIComponent(q));const d=await r.json();const g=d.games?.[0];if(!g)throw Error("No se encontró el juego");$("gameName").value=g.name||q;$("creator").value=g.creator?.name||"";$("gamePlace").value=g.rootPlaceId||"";msg("gameMsg","Datos públicos encontrados. Revisa y guarda.","ok")}catch(e){msg("gameMsg","No se pudo buscar. Puedes completar los campos manualmente.","error")}};
 $("saveGame").onclick=()=>{if(!licensed)return;const name=$("gameName").value.trim(),p=$("gamePlace").value.trim(),j=$("gameJob").value.trim();if(!name||!/^\d+$/.test(p)||!j)return msg("gameMsg","Completa nombre, Place ID y Job ID.","error");const url=`https://www.roblox.com/games/start?placeId=${encodeURIComponent(p)}&gameInstanceId=${encodeURIComponent(j)}`;$("gameList").innerHTML="";const a=document.createElement("a");a.href=url;a.textContent=name+" — Abrir servidor";a.target="_blank";a.rel="noopener";$("gameList").append(a);msg("gameMsg","Juego guardado en esta sesión.","ok");log("Juego creado: "+name)};
 $("saveGroup").onclick=()=>{const n=$("groupName").value.trim(),p=$("groupPlace").value.trim(),j=$("groupJob").value.trim();if(!n||!/^\d+$/.test(p)||!j)return msg("groupMsg","Completa nombre, Place ID y Job ID.","error");const a=document.createElement("a");a.href=`https://www.roblox.com/games/start?placeId=${encodeURIComponent(p)}&gameInstanceId=${encodeURIComponent(j)}`;a.textContent=n+" — Abrir destino";a.target="_blank";a.rel="noopener";$("groupList").innerHTML="";$("groupList").append(a);msg("groupMsg","Grupo guardado en esta sesión.","ok");log("Grupo creado: "+n)};
