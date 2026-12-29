@@ -46,25 +46,24 @@ label{display:block;margin:17px 0 8px;color:#888;font-size:9px;font-weight:800;l
 <section id="groups" class="view"><div class="tag">GROUPS</div><h1>Groups</h1><p class="sub">Crea páginas de grupos con contenido y destino personalizado.</p><div class="count">Groups in your license　0 / 5</div>
 <div class="card section"><h3>New group</h3><div class="grid"><div><label>Group name</label><input id="groupName" placeholder="My group"></div><div><label>Owner</label><input id="owner" placeholder="username"></div><div><label>Members</label><input id="members" type="number" value="0"></div><div><label>Icon URL</label><input id="groupIcon" placeholder="https://..."></div></div><label>Description</label><textarea id="groupDesc" placeholder="Group description"></textarea><label>Place ID</label><input id="groupPlace" placeholder="Place ID"><label>Server Job ID</label><input id="groupJob" placeholder="Server Job ID"><button id="saveGroup">GUARDAR GRUPO</button><div id="groupMsg" class="msg"></div></div><div id="groupList" class="section small">No groups created.</div></section>
 <section id="logger" class="view"><div class="tag">ACTIVITY</div><h1>Logger</h1><p class="sub">Registro local de acciones realizadas en esta sesión.</p><div class="card" id="logs">Sin actividad.</div></section>
-<div class="section admin hidden" id="adminPanel"><div class="tag">ADMINISTRATOR</div><h2>Crear licencia</h2><p class="small">Solo el UID administrador configurado en el servidor puede usar esta sección.</p><label>Nueva licencia (vacío para generar)</label><input id="newKey" placeholder="AWM-XXXX-XXXX-XXXX"><button id="createKey">CREAR LICENCIA</button><div id="adminMsg" class="msg"></div></div>
+<div class="section admin hidden" id="adminPanel"></div>
 <div class="section"><button class="dark" id="logout">CERRAR SESIÓN</button></div>
 </section>
 </main><footer class="small" style="text-align:center;padding:30px">AW METHOD · No afiliado a Roblox</footer>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {getFunctions,httpsCallable} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
-const firebaseConfig = {
-  apiKey: "AIzaSyCclkGs49gwx9xkA7Eel38JV015DW5J9vQ",
-  authDomain: "aw-method.firebaseapp.com",
-  projectId: "aw-method",
-  storageBucket: "aw-method.firebasestorage.app",
-  messagingSenderId: "897001113215",
-  appId: "1:897001113215:web:803c689b7992e1ad73214a",
-  measurementId: "G-SHL9ZT8ZK0"
+import {getFirestore,doc,runTransaction,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const firebaseConfig={
+  apiKey:"AIzaSyCclkGs49gwx9xkA7Eel38JV015DW5J9vQ",
+  authDomain:"aw-method.firebaseapp.com",
+  projectId:"aw-method",
+  storageBucket:"aw-method.firebasestorage.app",
+  messagingSenderId:"897001113215",
+  appId:"1:897001113215:web:803c689b7992e1ad73214a",
+  measurementId:"G-SHL9ZT8ZK0"
 };
-const app=initializeApp(firebaseConfig),auth=getAuth(app),functions=getFunctions(app);
-const verifyLicense=httpsCallable(functions,"verifyLicense"),createLicense=httpsCallable(functions,"createLicense");
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const $=id=>document.getElementById(id);let user=null,licensed=false,profile=null;
 function msg(id,s,type=""){ $(id).textContent=s;$(id).className="msg "+type }
 function show(id){document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));$(id).classList.add("active");document.querySelectorAll("nav button[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===id))}
@@ -72,8 +71,41 @@ function log(s){const el=$("logs");el.textContent=(el.textContent==="Sin activid
 document.querySelectorAll("nav [data-view]").forEach(b=>b.onclick=()=>show(b.dataset.view));
 $("login").onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){msg("licenseMsg",e.message,"error")}};
 onAuthStateChanged(auth,u=>{user=u;$("authState").textContent=u?"Sesión: "+u.email:"No has iniciado sesión.";if(!u){licensed=false;$("nav").classList.add("hidden");show("license")}});
-$("verify").onclick=async()=>{if(!user)return msg("licenseMsg","Primero inicia sesión con Google.","error");const code=$("key").value.trim();if(!code)return msg("licenseMsg","Escribe tu licencia.","error");$("verify").disabled=true;try{const r=await verifyLicense({license:code});licensed=true;$("nav").classList.remove("hidden");$("adminPanel").classList.toggle("hidden",!r.data.isAdmin);msg("licenseMsg","Licencia activada correctamente.","ok");log("Licencia validada");show("create")}catch(e){msg("licenseMsg",e.message||"Licencia no válida.","error")}finally{$("verify").disabled=false}};
-$("createKey").onclick=async()=>{try{const r=await createLicense({license:$("newKey").value.trim()});$("newKey").value="";msg("adminMsg","Licencia creada: "+r.data.license,"ok")}catch(e){msg("adminMsg",e.message||"No se pudo crear.","error")}};
+$("verify").onclick=async()=>{
+  if(!user)return msg("licenseMsg","Primero inicia sesión con Google.","error");
+  const code=$("key").value.trim().toUpperCase();
+  if(!/^AWM-[A-F0-9]{4}-[A-F0-9]{4}-[A-F0-9]{4}$/.test(code))
+    return msg("licenseMsg","Formato incorrecto. Usa AWM-XXXX-XXXX-XXXX.","error");
+  $("verify").disabled=true;
+  try{
+    const ref=doc(db,"licenses",code);
+    await runTransaction(db,async tx=>{
+      const snap=await tx.get(ref);
+      if(!snap.exists())throw new Error("Licencia no encontrada.");
+      const data=snap.data();
+      if(data.active!==true)throw new Error("Licencia desactivada.");
+      if(data.boundUid && data.boundUid!==user.uid)
+        throw new Error("Esta licencia ya está vinculada a otra cuenta.");
+      if(!data.boundUid){
+        tx.update(ref,{
+          boundUid:user.uid,
+          boundEmail:user.email||null,
+          claimedAt:serverTimestamp()
+        });
+      }
+    });
+    licensed=true;
+    $("nav").classList.remove("hidden");
+    $("adminPanel").classList.add("hidden");
+    msg("licenseMsg","Licencia activada correctamente.","ok");
+    log("Licencia validada");
+    show("create");
+  }catch(e){
+    console.error("License validation:",e);
+    msg("licenseMsg",e.message||"No se pudo validar la licencia. Revisa las reglas de Firestore.","error");
+  }finally{$("verify").disabled=false}
+};
+$("createKey").onclick=()=>msg("adminMsg","Crea las licencias manualmente en Firestore, en la colección licenses.","error");
 $("preview").onclick=async()=>{const n=$("username").value.trim().replace(/^@/,"");if(!n)return msg("profileMsg","Escribe un usuario.","error");msg("profileMsg","Buscando…");try{const res=await fetch("https://users.roblox.com/v1/usernames/users",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({usernames:[n],excludeBannedUsers:false})});const d=await res.json(),u=d.data?.[0];if(!u)throw Error("Usuario no encontrado");const [thumb,info]=await Promise.all([fetch(`https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${u.id}&size=150x150&format=Png&isCircular=false`).then(x=>x.json()),fetch(`https://users.roblox.com/v1/users/${u.id}`).then(x=>x.json())]);const pic=thumb.data?.[0]?.imageUrl||"";profile={id:u.id,name:u.name,displayName:u.displayName,pic,description:info.description||""};$("avatar").src=pic;$("display").textContent=u.displayName;$("handle").textContent="@"+u.name;$("description").textContent=info.description||"Sin descripción pública.";msg("profileMsg","Perfil público cargado.","ok");$("profileCount").textContent="1 / 5";$("profileList").textContent=u.displayName+" (@"+u.name+")";$("profilesList").textContent=u.displayName+" (@"+u.name+")";log("Perfil consultado: @"+u.name)}catch(e){msg("profileMsg",e.message,"error")}};
 $("gameLookup").onclick=async()=>{const q=$("gameSearch").value.trim();if(!q)return;try{const r=await fetch("https://games.roblox.com/v1/games/list?model.keyword="+encodeURIComponent(q));const d=await r.json();const g=d.games?.[0];if(!g)throw Error("No se encontró el juego");$("gameName").value=g.name||q;$("creator").value=g.creator?.name||"";$("gamePlace").value=g.rootPlaceId||"";msg("gameMsg","Datos públicos encontrados. Revisa y guarda.","ok")}catch(e){msg("gameMsg","No se pudo buscar. Puedes completar los campos manualmente.","error")}};
 $("saveGame").onclick=()=>{if(!licensed)return;const name=$("gameName").value.trim(),p=$("gamePlace").value.trim(),j=$("gameJob").value.trim();if(!name||!/^\d+$/.test(p)||!j)return msg("gameMsg","Completa nombre, Place ID y Job ID.","error");const url=`https://www.roblox.com/games/start?placeId=${encodeURIComponent(p)}&gameInstanceId=${encodeURIComponent(j)}`;$("gameList").innerHTML="";const a=document.createElement("a");a.href=url;a.textContent=name+" — Abrir servidor";a.target="_blank";a.rel="noopener";$("gameList").append(a);msg("gameMsg","Juego guardado en esta sesión.","ok");log("Juego creado: "+name)};
