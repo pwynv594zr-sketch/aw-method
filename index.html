@@ -54,7 +54,15 @@ label{display:block;margin:17px 0 8px;color:#888;font-size:9px;font-weight:800;l
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {getFunctions,httpsCallable} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
-const firebaseConfig={apiKey:"PEGA_AQUI_TU_FIREBASE_WEB_API_KEY",authDomain:"TU-PROYECTO.firebaseapp.com",projectId:"TU-PROYECTO",appId:"PEGA_AQUI_TU_APP_ID"};
+const firebaseConfig = {
+  apiKey: "AIzaSyCclkGs49gwx9xkA7Eel38JV015DW5J9vQ",
+  authDomain: "aw-method.firebaseapp.com",
+  projectId: "aw-method",
+  storageBucket: "aw-method.firebasestorage.app",
+  messagingSenderId: "897001113215",
+  appId: "1:897001113215:web:803c689b7992e1ad73214a",
+  measurementId: "G-SHL9ZT8ZK0"
+};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),functions=getFunctions(app);
 const verifyLicense=httpsCallable(functions,"verifyLicense"),createLicense=httpsCallable(functions,"createLicense");
 const $=id=>document.getElementById(id);let user=null,licensed=false,profile=null;
